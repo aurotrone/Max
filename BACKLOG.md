@@ -338,3 +338,32 @@ Batches poore ho gaye r10 me (batch 1 r8, batch 2 r9, batches 3-6 r10). Har roun
 **6) Proof:** file count + suite breakup + import OK IMPORT-PROOF.md me (generate_proof.py v2 fail-closed).
 
 **Suite:** 340 passed (0 failed) `--ignore=tests/mindflow` ke saath (mindflow docker tests exclude list me hain; bare run pe docker sandbox me nahi hai).
+
+## Round 13 (2026-12-28): helpers ka faisla + duplicate jodi inventory
+
+### Helpers faisla (rule 3: wire ya delete) — DONE, 21 delete
+Python-level import scan + zero-live-refs scan ke baad 21 helpers delete hue
+(+21 .dox.md, ~3,627 lines): job_loop, kvp, media_artifacts, perplexity_search,
+print_catch, rfc_exchange, rfc_files, self_update, skills_cli, skills_import,
+state_migration, system_packages, timed_input, virtual_desktop_routes,
+document_query, duckduckgo_search, ephemeral_images, functions, migration,
+performance, update_check.
+- document_query: helpers copy 13-line stub tha; asli (528L, 27 extra symbols)
+  tool_plugins/_document_query me live hai — copy delete, asli raha.
+- duckduckgo_search: asli search mindflow/tool/search me (base.py provider
+  pattern) — helpers copy dead duplicate.
+- self_update: rule 8 ke khilaf tha (self-improve alag copy me, test+rollback).
+  Backlog: self-improvement subsystem apna future round (alag copy me).
+- baaki: kisi wired module ka import nahi, poora suite unke bina bhi pass.
+
+### Duplicate jodi ka status
+- tools/tool_plugins: already ek-ghar (tools/ ke andar wala folder pehle hi
+  hata; root tool_plugins/ ab pack hai, rule 6 ka self-load uska kaam hai).
+- agent/max_agent: already ek-ghar (delete ho chuka).
+- gateway/tui_gateway: already ek-ghar (delete ho chuka).
+- browser vs browser_engine: browser 18 py/6,171L vs browser_engine 47
+  py/17,650L. browser_engine wired hai (proof MUST_IMPORT). Plan (round 14):
+  browser/ ke unique pieces browser_engine me, live test, fir browser/ delete.
+- skills vs optional-skills: skills 58 py/13,959L (core, 18/52 landed),
+  optional-skills 107 py/30,470L (pack). Plan: overlap merge, ek loader path,
+  pack rule 6 ke hisaab se self-load ho — koi dusrа implementation copy nahi.

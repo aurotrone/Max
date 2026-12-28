@@ -36,6 +36,15 @@ MUST_FAIL_IMPORT = [
     "helpers.persist_chat",
     "helpers.subagents",
     "helpers.mcp_server",
+    # Round 13 faisla: 21 unwired/dead helpers delete hue — import FAIL hona hi sahi.
+    "helpers.job_loop", "helpers.kvp", "helpers.media_artifacts",
+    "helpers.perplexity_search", "helpers.print_catch", "helpers.rfc_exchange",
+    "helpers.rfc_files", "helpers.self_update", "helpers.skills_cli",
+    "helpers.skills_import", "helpers.state_migration", "helpers.system_packages",
+    "helpers.timed_input", "helpers.virtual_desktop_routes",
+    "helpers.document_query", "helpers.duckduckgo_search", "helpers.ephemeral_images",
+    "helpers.functions", "helpers.migration", "helpers.performance",
+    "helpers.update_check",
 ]
 
 
