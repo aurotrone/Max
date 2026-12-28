@@ -37,6 +37,9 @@ def main():
 
     tmp = tempfile.mkdtemp(prefix="max_fresh_")
     t0 = time.time()
+    LOG = pathlib.Path("/tmp/fresh_proof_progress.log")
+    def _log(msg):
+        LOG.write_text(f"{time.time() - t0:.0f}s: {msg}\n")
     lines = [f"HEAD: {head}", f"Started: {time.strftime('%Y-%m-%d %H:%M IST', time.gmtime(t0 + 5*3600))}"]
 
     r = sh(f"git clone -q {ROOT} {tmp}/clone")
@@ -48,14 +51,18 @@ def main():
                                shell=True, capture_output=True, text=True).stdout.strip())
     lines.append(f"Clone files (git ls-tree HEAD): {files:,}")
 
+    _log("clone done, venv start")
     r = sh(f"cd {tmp}/clone && python3 -m venv {tmp}/venv")
+    _log("venv done")
     if r.returncode != 0:
         print("FRESH CLONE FAIL: venv:", r.stderr.strip()[-200:])
         shutil.rmtree(tmp, ignore_errors=True)
         return 1
 
     print("fresh clone: pip install -r requirements.txt chal raha hai...")
+    _log("pip start")
     r = sh(f"cd {tmp}/clone && {tmp}/venv/bin/pip install -q -r requirements.txt", timeout=600)
+    _log(f"pip done rc={r.returncode}")
     pip_tail = [l.strip() for l in r.stderr.splitlines() if l.strip()][-6:]
     if r.returncode != 0:
         print("FRESH CLONE FAIL: pip:", r.stderr.strip()[-300:])
@@ -63,8 +70,10 @@ def main():
         return 1
     lines += [f"pip install -r requirements.txt: rc=0 ({pip_tail[-1] if pip_tail else 'ok'})"]
 
+    _log("pytest start")
     r = sh(f"cd {tmp}/clone && {tmp}/venv/bin/python -m pytest tests -q --ignore=tests/mindflow",
            timeout=600)
+    _log(f"pytest done rc={r.returncode}")
     suite = [l.strip() for l in r.stdout.splitlines() if re.search(r"\d+ passed", l)]
     summary = suite[-1] if suite else r.stdout.strip()[-200:]
     ok = r.returncode == 0 and " failed" not in summary and " error" not in summary
