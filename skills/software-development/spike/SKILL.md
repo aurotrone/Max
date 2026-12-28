@@ -39,7 +39,7 @@ decompose  →  research  →  build  →  verdict
 
 ### 1. Decompose
 
-Break the user's idea into **2-5 independent feasibility questions**. Each question is one spike. Present them as a table with Given/When/Then framing:
+Break the user's idea into **2-5 independent feasibility questions**. Each question is one spike. Run the riskiest question first. Present them as a table with Given/When/Then framing:
 
 | # | Spike | Validates (Given/When/Then) | Risk |
 |---|-------|----------------------------|------|
@@ -159,7 +159,7 @@ Each spike's `README.md` closes with:
 
 ## Comparison spikes
 
-When two approaches answer the same question (002a / 002b), build them **back to back**, then do a head-to-head comparison at the end:
+When two approaches answer the same question (002a / 002b), build them **back to back**, then do a head-to-head comparison at the end. Keep inputs equal and measure the same dimensions:
 
 ```markdown
 ## Head-to-head: pdfjs vs camelot
@@ -187,10 +187,18 @@ Propose 2-4 candidates as Given/When/Then. Let the user pick.
 
 ## Output
 
+- Default workspace: `.tmp/max-spikes/<slug>` unless the user asks for a tracked repo-local path
 - Create `spikes/` (or `.planning/spikes/` if the user is using GSD conventions) in the repo root
+- Prefer a runnable CLI, tiny HTML, one endpoint, or a focused test; avoid package sprawl, Docker, env files, app frameworks, and production cleanup
 - One dir per spike: `NNN-descriptive-name/`
 - `README.md` per spike captures question, approach, results, verdict
 - Keep the code throwaway — a spike that takes 2 days to "clean up for production" was a bad spike
+
+## Rules
+
+- An invalidated spike is useful when it rules out a path with evidence.
+- Do not merge spike code into production without rewriting it normally.
+- If external dependencies are evaluated, check health: recent release/commit, docs, license, install friction.
 
 ## Attribution
 
