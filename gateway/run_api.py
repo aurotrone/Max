@@ -62,6 +62,9 @@ class ListenerAddressError(OSError):
         self.address = address
 
 
+_PRE_MOUNT_MISSING = object()
+
+
 class GatewayDashboardMount:
     """ASGI app that imports and mounts the dashboard (``max_cli.web_server.app``) on first use.
 
@@ -79,6 +82,7 @@ class GatewayDashboardMount:
         self._closed = False
         self._replaced_session_token = None
         self._undo_own_sign_in = None
+        self._pre_mount_state: dict | None = None
         self._web_import_error: str | None = None
 
     @property
@@ -102,6 +106,12 @@ class GatewayDashboardMount:
         # Local clients authenticate with tickets minted on the owner-only control socket. The SPA
         # session token is a bearer credential any loopback peer (any OS user) could read from
         # GET /, so the gateway-hosted listener never publishes it.
+        # Snapshot the app's own boundary state so _unbind_state can restore it exactly: a mount
+        # that closes must leave the app as the next listener (or main) found it (#131642).
+        self._pre_mount_state = {
+            name: getattr(web.app.state, name, _PRE_MOUNT_MISSING)
+            for name in ("bound_host", "bound_port", "trusted_public_hosts",
+                         "trusted_public_origins", "auth_required")}
         web.app.state.withhold_session_token = True
         own_url = _listener_public_url(webapp)
         if own_url is not None:
@@ -139,6 +149,15 @@ class GatewayDashboardMount:
         if undo_own_sign_in is not None:  # a listener mounted next signs in with the configured client
             undo_own_sign_in()
         if self.web is not None:
+            pre = self._pre_mount_state
+            self._pre_mount_state = None
+            if pre is not None:
+                for name, value in pre.items():
+                    if value is _PRE_MOUNT_MISSING:
+                        if hasattr(self.web.app.state, name):
+                            delattr(self.web.app.state, name)
+                    else:
+                        setattr(self.web.app.state, name, value)
             self.web.app.state.gateway_runner = None
             self.web.app.state.session_authority = None
             self.web.app.state.withhold_session_token = False

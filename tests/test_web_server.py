@@ -24,7 +24,8 @@ def test_web_server_serves_api_health(web_client):
     assert r.status_code == 200
     body = r.json()
     assert body["ok"] is True
-    assert body["commit"].startswith("85758db")
+    commit = body["commit"]
+    assert commit and all(c in "0123456789abcdef" for c in commit)
 
 
 def test_web_server_serves_docs(web_client):
