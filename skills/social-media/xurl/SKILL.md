@@ -267,6 +267,8 @@ xurl media upload video.mp4
 xurl media upload --media-type image/jpeg --category tweet_image photo.jpg
 
 # Videos need server-side processing — check status (or poll)
+# Wait for successful processing before posting; stop and report a failed
+# status or timeout instead of posting an unready upload.
 xurl media status MEDIA_ID
 xurl media status --wait MEDIA_ID
 
