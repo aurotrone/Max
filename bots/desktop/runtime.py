@@ -631,7 +631,7 @@ def geometry() -> str:
 
 
 def status(profile: Optional[str] = None) -> DesktopStatus:
-    from browser import desktop_profile as _bd_browser
+    from browser_engine.sessions import desktop_profile as _bd_browser
     from bots.desktop import resources
     from bots.desktop import sandbox_host
     where = placement.resolve()
@@ -825,7 +825,7 @@ def _spawn_and_wait(sd: Path, wait_seconds: float) -> DesktopStatus:
             "MAX_BD_HOME": str(get_max_home()),
             "MAX_BD_IDLE_FIRST_DELAY": str(next_check_in(idle_stop_seconds(), 0.0)),
         })
-        from browser.desktop_profile import dock_exec_line, dock_launch
+        from browser_engine.sessions.desktop_profile import dock_exec_line, dock_launch
         if (browser := dock_launch()) is not None:
             # The bare executable (the launcher checks it exists) and the ready-made, spec-quoted Exec= line.
             child_env["MAX_BD_BROWSER_EXEC"] = browser[0]
@@ -886,7 +886,7 @@ def _start_in_sandbox(wait_seconds: float) -> DesktopStatus:
     with _flocked(sd / "start.lock"):
         # The dock's Browser icon runs the sandbox's own Playwright Chromium on the profile the agent's browser
         # uses there: the human's browser is the bot's browser, as on the host.
-        from browser.desktop_profile import dock_exec_line
+        from browser_engine.sessions.desktop_profile import dock_exec_line
         exe = sandbox_host.chromium_executable(env)
         browser = (exe, dock_exec_line(exe, sandbox_host.browser_profile_dir(env), sandbox_bypass=True)) if exe else (None, None)
         published = sandbox_host.start(env, _profile_name(), geometry=geometry(), wait_seconds=max(wait_seconds, 20.0),

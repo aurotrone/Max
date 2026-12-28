@@ -129,8 +129,8 @@ def _shadowed_by(family: str, key: str, section: dict[str, Any], capabilities: t
     if key != key.lower():
         return "nothing, because it looks names up in lower case"
     if family == "browser":
-        from browser.session_cdp import get_cdp_override_raw
-        from browser.session_cloud import UNREGISTERED_CHOICES
+        from browser_engine.sessions.session_cdp import get_cdp_override_raw
+        from browser_engine.sessions.session_cloud import UNREGISTERED_CHOICES
 
         if normalize_browser_cloud_provider(key) in UNREGISTERED_CHOICES:
             return "its own browser of that name"
@@ -231,7 +231,7 @@ class HostBackends:
                 except ConfigLockedError as exc:
                     raise PermissionError(str(exc)) from exc
             if dotted.startswith("browser."):
-                from browser.session_cloud import reset_caches
+                from browser_engine.sessions.session_cloud import reset_caches
                 from max_constants import max_home_key
 
                 reset_caches(max_home_key())

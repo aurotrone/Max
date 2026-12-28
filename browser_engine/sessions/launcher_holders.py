@@ -142,7 +142,7 @@ def _load(path: Path) -> Optional[dict]:
 def process_alive(pid, start_time) -> bool:
     """``pid`` is still the process that wrote a record or lease: alive, and with the recorded start time
     (a recycled pid has another one)."""
-    from browser import launcher
+    from browser_engine.sessions import launcher
     if not isinstance(pid, int) or not launcher._pid_alive(pid):
         return False
     return start_time is None or launcher._start_time(pid) == start_time
@@ -150,7 +150,7 @@ def process_alive(pid, start_time) -> bool:
 
 def write_lease(record: Path, browser) -> None:
     """This process holds ``browser`` (caller holds :func:`records_lock`)."""
-    from browser import launcher
+    from browser_engine.sessions import launcher
     from utils import atomic_json_write
     me = os.getpid()
     atomic_json_write(_lease_path(record, me), {

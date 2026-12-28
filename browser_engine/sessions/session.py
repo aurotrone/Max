@@ -26,7 +26,7 @@ import uuid
 from typing import Any, Callable, Optional
 
 from max_cli.config import DEFAULT_CONFIG
-from browser.session_real_profile import real_profile_key
+from browser_engine.sessions.session_real_profile import real_profile_key
 from max_constants import max_home_key
 from utils import env_int
 
@@ -42,7 +42,7 @@ DEFAULT_SESSION_INACTIVITY_TIMEOUT = int(DEFAULT_CONFIG.get("browser", {}).get("
 
 
 def _get_session_inactivity_timeout() -> int:
-    from browser.session_cloud import inactivity_timeout
+    from browser_engine.sessions.session_cloud import inactivity_timeout
     return inactivity_timeout(env_int("BROWSER_INACTIVITY_TIMEOUT", DEFAULT_SESSION_INACTIVITY_TIMEOUT))
 
 
@@ -128,7 +128,7 @@ def run_fenced(session_info: dict[str, Any], fn: Callable[[], dict[str, Any]]) -
 def ensure_screen_for_headed_chromium() -> None:
     """Tool-call boundary for ``bot_desktop.auto_start``: a headed Chromium is about to start, so a headless
     profile gets its screen first. Headless browsing and Lightpanda never bring one up."""
-    from browser.session_cloud import is_headed_mode
+    from browser_engine.sessions.session_cloud import is_headed_mode
     if is_headed_mode():
         from bots.desktop.runtime import ensure_started_for_tool
         ensure_started_for_tool()
@@ -179,7 +179,7 @@ def _bot_desktop_target() -> Optional[tuple[str, dict[str, Any]]]:
     from bots.desktop import runtime as _bd_runtime
     if not _bd_runtime.published_env().get("DISPLAY"):
         return None
-    from browser import desktop_profile as _bd_browser
+    from browser_engine.sessions import desktop_profile as _bd_browser
     udd = str(_bd_browser.profile_dir())
     return f"profile:{udd}", {"executable": _bd_browser.executable(), "user_data_dir": udd, "ephemeral": False,
                               "extra_args": _bd_browser.SHARED_PROFILE_ARGS}
@@ -191,7 +191,7 @@ def _launch_target(cache_key: str) -> tuple[str, dict[str, Any], bool]:
     bot_desktop = _bot_desktop_target()
     if bot_desktop is not None:
         return bot_desktop[0], bot_desktop[1], True
-    from browser.session_cloud import user_data_dir
+    from browser_engine.sessions.session_cloud import user_data_dir
     udd = user_data_dir()
     if udd:
         return f"profile:{udd}", {"user_data_dir": udd, "ephemeral": False}, True
@@ -207,9 +207,9 @@ def _create_chromium_session(cache_key: str) -> dict[str, Any]:
     except RuntimeError as exc:
         raise RuntimeError(f"The browser cannot run here: {exc}") from exc
     if where == placement.TERMINAL:
-        from browser.session_sandbox import create_sandbox_session
+        from browser_engine.sessions.session_sandbox import create_sandbox_session
         return create_sandbox_session(cache_key)
-    from browser.launcher import launch_chromium
+    from browser_engine.sessions.launcher import launch_chromium
     ensure_screen_for_headed_chromium()  # first: an auto-started screen selects the Bot Desktop profile
     launcher_key, kwargs, shared = _launch_target(cache_key)
     browser, err = launch_chromium(launcher_key, **kwargs)
@@ -222,8 +222,8 @@ def _create_chromium_session(cache_key: str) -> dict[str, Any]:
 
 
 def _create_lightpanda_session(cache_key: str) -> dict[str, Any]:
-    from browser.lightpanda import launch_lightpanda
-    from browser.session_cloud import is_local_backend
+    from browser_engine.sessions.lightpanda import launch_lightpanda
+    from browser_engine.sessions.session_cloud import is_local_backend
     info = _session_record("lp", None, {"local": True, "lightpanda": True})
     server, err = launch_lightpanda(info["session_name"], block_private_networks=not is_local_backend())
     if err:
@@ -240,7 +240,7 @@ def _create_local_session(cache_key: str, allow_real_profile: bool = True) -> di
     reach an arbitrary internal host the model chose."""
     fallback_note = None
     if allow_real_profile:
-        from browser.session_real_profile import real_profile_cdp, real_profile_fallback_note, real_profile_key
+        from browser_engine.sessions.session_real_profile import real_profile_cdp, real_profile_fallback_note, real_profile_key
         cdp_url, err = real_profile_cdp()
         if err:
             logger.warning("real-profile unavailable for %s, using a fresh browser: %s", cache_key, err)
@@ -250,7 +250,7 @@ def _create_local_session(cache_key: str, allow_real_profile: bool = True) -> di
             info.update(launcher_key=real_profile_key(), shared_profile=True)
             logger.info("Created real-profile local session %s for %s", info["session_name"], cache_key)
             return info
-    from browser.lightpanda import using_lightpanda_engine
+    from browser_engine.sessions.lightpanda import using_lightpanda_engine
     info = _create_lightpanda_session(cache_key) if using_lightpanda_engine() else _create_chromium_session(cache_key)
     if fallback_note:
         info["real_profile_unavailable"] = fallback_note
@@ -260,7 +260,7 @@ def _create_local_session(cache_key: str, allow_real_profile: bool = True) -> di
 def _create_cloud_session_or_fallback(cache_key: str, provider) -> dict[str, Any]:
     """Cloud session; on failure (429, quota, outage) a LOCAL launcher session marked ``fallback_from_cloud``.
     ``cdp_url`` is resolved here because some providers return an HTTP discovery URL."""
-    from browser.session_cdp import resolve_cdp_override
+    from browser_engine.sessions.session_cdp import resolve_cdp_override
     try:
         session_info = provider.create_session(cache_key)
         if not session_info or not isinstance(session_info, dict):
@@ -283,8 +283,8 @@ def _create_cloud_session_or_fallback(cache_key: str, provider) -> dict[str, Any
 
 def _create_session_for_key(cache_key: str, force_local: bool) -> dict[str, Any]:
     """Fresh session (runs OUTSIDE the lock: cloud mode makes a network call, a launch takes seconds)."""
-    from browser.session_cdp import get_cdp_override
-    from browser.session_cloud import get_cloud_provider
+    from browser_engine.sessions.session_cdp import get_cdp_override
+    from browser_engine.sessions.session_cloud import get_cloud_provider
     override = get_cdp_override()
     if override and not force_local:
         logger.info("Created CDP browser session for %s", cache_key)
@@ -305,22 +305,22 @@ def _backend_dead(session_info: dict[str, Any]) -> bool:
     not enough: when another key relaunched it after a crash, this record still names the dead endpoint."""
     features = session_info.get("features") or {}
     if features.get("lightpanda"):
-        from browser.lightpanda import get_server
+        from browser_engine.sessions.lightpanda import get_server
         server = get_server(session_info.get("session_name", ""))
         return server is None or not server.is_alive()
     if features.get("sandbox"):
-        from browser.session_sandbox import sandbox_browser_alive
+        from browser_engine.sessions.session_sandbox import sandbox_browser_alive
         return not sandbox_browser_alive(session_info)
     launcher_key = session_info.get("launcher_key")
     if launcher_key:
-        from browser.launcher import get_browser
+        from browser_engine.sessions.launcher import get_browser
         browser = get_browser(launcher_key)
         return browser is None or browser.cdp_url != session_info.get("cdp_url")
     return False
 
 
 def _reuse_or_evict(cache_key: str) -> Optional[dict[str, Any]]:
-    from browser import session_lifecycle as _lifecycle
+    from browser_engine.sessions import session_lifecycle as _lifecycle
     with _cleanup_lock:
         existing = _active_sessions.get(cache_key)
     if existing is None:
@@ -361,8 +361,8 @@ def register_real_profile_session(cache_key: str, cdp_url: str) -> dict[str, Any
 def get_session_info(cache_key: Optional[str] = None) -> dict[str, Any]:
     """Get or create the session for ``cache_key`` (thread-safe); starts the inactivity janitor and touches
     activity. A ``::local`` key forces a local browser even with a cloud provider configured."""
-    from browser import session_lifecycle as _lifecycle
-    from browser.session_cdp import ensure_cdp_supervisor, live_cdp_generation
+    from browser_engine.sessions import session_lifecycle as _lifecycle
+    from browser_engine.sessions.session_cdp import ensure_cdp_supervisor, live_cdp_generation
     key = cache_key or "default"
     _lifecycle.start_cleanup_thread()
     _lifecycle.update_session_activity(key)
@@ -405,7 +405,7 @@ def _atexit_cleanup() -> None:
     """atexit only — NO SIGINT/SIGTERM handlers calling sys.exit(): a SystemExit raised inside a
     prompt_toolkit key-binding callback corrupts the coroutine state and makes the process unkillable."""
     try:
-        from browser.session_lifecycle import emergency_cleanup_all_sessions, stop_cleanup_thread
+        from browser_engine.sessions.session_lifecycle import emergency_cleanup_all_sessions, stop_cleanup_thread
     except ImportError:  # half-updated tree mid-`max update` (#112437): nothing resolvable to clean
         return
     emergency_cleanup_all_sessions()

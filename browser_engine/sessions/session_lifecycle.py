@@ -21,8 +21,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 from agent.proxy_bypass import loopback_connect_kwargs
-from browser import session_cdp as _session_cdp
-from browser.supervisor import SUPERVISOR_REGISTRY
+from browser_engine.sessions import session_cdp as _session_cdp
+from browser_engine.sessions.supervisor import SUPERVISOR_REGISTRY
 from max_cli.config_backend import ConfigBackendUnavailable
 from max_constants import get_max_home, reset_max_home_override, set_max_home_override
 from tools import browser_harness_dirs
@@ -77,7 +77,7 @@ def record_session_created_targets(cache_key: str, target_ids: Iterable[str], *,
 
 
 def _bs():
-    from browser import session as browser_session
+    from browser_engine.sessions import session as browser_session
     return browser_session
 
 
@@ -170,7 +170,7 @@ def _close_cloud_session(session_info: dict[str, Any]) -> None:
     bb_session_id = session_info.get("bb_session_id")
     if not bb_session_id:
         return
-    from browser.session_cloud import get_cloud_provider
+    from browser_engine.sessions.session_cloud import get_cloud_provider
     provider = get_cloud_provider()
     if provider is None:
         return
@@ -523,7 +523,7 @@ def release_session_backend(cache_key: str, session_info: dict[str, Any]) -> Non
     _close_cloud_session(session_info)
     features = session_info.get("features") or {}
     if features.get("lightpanda"):
-        from browser.lightpanda import stop_lightpanda
+        from browser_engine.sessions.lightpanda import stop_lightpanda
         stop_lightpanda(session_info.get("session_name", ""))
     launcher_key = session_info.get("launcher_key")
     if launcher_key and (_launcher_key_in_use(launcher_key, session_info) or features.get("real_profile")):
@@ -536,10 +536,10 @@ def release_session_backend(cache_key: str, session_info: dict[str, Any]) -> Non
         return
     _forget_shared_browser_tabs(cache_key, launcher_key)
     if features.get("sandbox"):
-        from browser.session_sandbox import stop_sandbox_browser
+        from browser_engine.sessions.session_sandbox import stop_sandbox_browser
         stop_sandbox_browser(session_info)
     else:
-        from browser.launcher import stop_browser
+        from browser_engine.sessions.launcher import stop_browser
         stop_browser(launcher_key)
 
 
@@ -586,7 +586,7 @@ def cleanup_profile_browsers(home_key: str) -> None:
         cleanup_single_session(key)
 
     def _stop_supervisors():
-        from browser.supervisor import SUPERVISOR_REGISTRY
+        from browser_engine.sessions.supervisor import SUPERVISOR_REGISTRY
         SUPERVISOR_REGISTRY.stop_home(home_key)
     _best_effort("CDP supervisor stop", _stop_supervisors)
 
@@ -594,7 +594,7 @@ def cleanup_profile_browsers(home_key: str) -> None:
         from tools.browser_use_cli import stop_harness_daemons
         stop_harness_daemons(home_key)
     _best_effort("Browser Use harness daemon stop", _stop_harness)
-    from browser.session_cloud import reset_caches
+    from browser_engine.sessions.session_cloud import reset_caches
     reset_caches(home_key)
 
 
@@ -614,7 +614,7 @@ def cleanup_all_browsers() -> None:
         _best_effort(f"browser cleanup for {key}", lambda key=key: _cleanup_in_owner_scope(key))
 
     def _stop_supervisors():
-        from browser.supervisor import SUPERVISOR_REGISTRY
+        from browser_engine.sessions.supervisor import SUPERVISOR_REGISTRY
         SUPERVISOR_REGISTRY.stop_all()
     _best_effort("CDP supervisor stop", _stop_supervisors)
 
@@ -624,15 +624,15 @@ def cleanup_all_browsers() -> None:
     _best_effort("Browser Use harness daemon stop", _stop_harness)
 
     def _stop_launched():
-        from browser.launcher import stop_all_browsers
+        from browser_engine.sessions.launcher import stop_all_browsers
         stop_all_browsers()  # incl. the shared real-profile / persistent-profile browsers
     _best_effort("Chromium stop", _stop_launched)
 
     def _stop_lightpanda():
-        from browser.lightpanda import stop_all_lightpanda
+        from browser_engine.sessions.lightpanda import stop_all_lightpanda
         stop_all_lightpanda()
     _best_effort("Lightpanda stop", _stop_lightpanda)
-    from browser.session_cloud import reset_caches
+    from browser_engine.sessions.session_cloud import reset_caches
     reset_caches()
 
 
@@ -662,8 +662,8 @@ def emergency_cleanup_all_sessions() -> None:
 def reap_orphaned_browser_sessions() -> int:
     """Stop Chromium / ``lightpanda serve`` processes whose owning Max process is gone (Chromium: in every
     profile this process serves, incl. each live session's owning home)."""
-    from browser.launcher import reap_orphaned_browsers
-    from browser.lightpanda import reap_orphaned_lightpanda
+    from browser_engine.sessions.launcher import reap_orphaned_browsers
+    from browser_engine.sessions.lightpanda import reap_orphaned_lightpanda
     bs = _bs()
     with bs._cleanup_lock:
         session_homes = list(bs._session_owner_homes.values())

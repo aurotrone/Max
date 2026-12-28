@@ -104,7 +104,7 @@ if not _loaded_env_paths:
 from tools.schemas import get_toolset_for_tool
 from terminal_backends.lifecycle import cleanup_vm
 from tools.context import set_interrupt as _set_interrupt
-from browser.session_lifecycle import cleanup_browser
+from browser_engine.sessions.session_lifecycle import cleanup_browser
 from tools.connectors.turn import agent_connection_surface, scoped_connection_surface
 
 from agent.memory_provider import is_trivial_prompt

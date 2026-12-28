@@ -94,7 +94,7 @@ def real_profile_key() -> str:
 
 def terminate_real_profile_browser() -> None:
     """Stop this profile's real-profile browser if this process launched it (idempotent)."""
-    from browser.launcher import stop_browser
+    from browser_engine.sessions.launcher import stop_browser
     stop_browser(real_profile_key())
 
 
@@ -161,8 +161,8 @@ def _purged_copy_error(browser_name: str, copy_dir: str, copied: int, live: int)
 
 def _launch(browser_name: str) -> tuple[Optional[str], Optional[str]]:
     from max_cli.browser_connect import chromium_executable, real_profile_copy_dir, snapshot_real_profile
-    from browser.launcher import launch_chromium
-    from browser.session import ensure_screen_for_headed_chromium
+    from browser_engine.sessions.launcher import launch_chromium
+    from browser_engine.sessions.session import ensure_screen_for_headed_chromium
     real_binary = chromium_executable(browser_name)
     if real_binary is None:
         return None, f"{_RP}the real browser binary for '{browser_name}' could not be found. Reinstall it or turn the toggle off."
@@ -210,12 +210,12 @@ def real_profile_cdp() -> tuple[Optional[str], Optional[str]]:
     Snapshot → launch the real binary on the copy (or attach to the one already running) → its CDP URL.
     ``(None, message)`` when it can't (callers fall back to a fresh browser and report the message);
     ``(None, None)`` when consent is off."""
-    from browser.session_cloud import use_real_profile
+    from browser_engine.sessions.session_cloud import use_real_profile
     if not use_real_profile():
         return _consent_revoked()
     # Lightpanda cannot load a Chromium profile; checked before default-browser detection so a host with no
     # Chromium default still reports the actionable engine conflict.
-    from browser.lightpanda import using_lightpanda_engine
+    from browser_engine.sessions.lightpanda import using_lightpanda_engine
     if using_lightpanda_engine():
         return None, (_RP + "browser.engine is set to 'lightpanda', which cannot load a real Chromium profile. "
                       "Set browser.engine to 'auto' to use real-profile browsing, or turn the toggle off.")
@@ -224,7 +224,7 @@ def real_profile_cdp() -> tuple[Optional[str], Optional[str]]:
         return None, (_RP + "the real-profile browser is already being prepared by another call that has not "
                       "finished. Retry after that call completes, or restart Max if it was abandoned.")
     try:
-        from browser.launcher import get_browser
+        from browser_engine.sessions.launcher import get_browser
         running = get_browser(real_profile_key())
         if running is not None:
             return running.cdp_url, None

@@ -61,10 +61,10 @@ STOP_PATH_MODULES = (
     "max_cli._launchers", "max_cli.nous_auth_keepalive", "max_cli.observability.shared_metrics_process",
     "max_platform.resolver.windows_package",
     "persistence_assembly",
-    "agent.subagents.background", "browser.session_lifecycle", "terminal_backends.environment",
+    "agent.subagents.background", "browser_engine.sessions.session_lifecycle", "terminal_backends.environment",
     "terminal_backends.local", "terminal_backends.process_registry", "terminal_backends.lifecycle",
-    "agent.subagents.resumable", "persistence.sqlite.services", "browser.session",
-    "browser.session_cloud", "browser.launcher", "tui_gateway.launch_profile_policy",
+    "agent.subagents.resumable", "persistence.sqlite.services", "browser_engine.sessions.session",
+    "browser_engine.sessions.session_cloud", "browser_engine.sessions.launcher", "tui_gateway.launch_profile_policy",
     "max_cli.update_pause_record", "max_cli.plugins_session_env", "agent.terminal_env_registry",
 )
 

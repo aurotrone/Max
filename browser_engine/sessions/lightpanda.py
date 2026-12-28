@@ -1,7 +1,7 @@
 """Lightpanda local engine.
 
 With ``browser.engine: lightpanda``, each browser session spawns one ``lightpanda serve`` and
-``browser_exec`` drives its CDP endpoint (``BU_CDP_URL``). ``browser.session`` owns the
+``browser_exec`` drives its CDP endpoint (``BU_CDP_URL``). ``browser_engine.sessions.session`` owns the
 session cache, inactivity reaper and atexit sweep.
 """
 
@@ -137,7 +137,7 @@ def _binary_supports_http_cache(binary: str) -> bool:
 
 
 def _browser_env() -> dict:
-    from browser.session import build_browser_env
+    from browser_engine.sessions.session import build_browser_env
     return build_browser_env()
 
 
@@ -347,7 +347,7 @@ def reap_orphaned_lightpanda() -> int:
 
 def using_lightpanda_engine() -> bool:
     """True when ``browser.engine`` is ``lightpanda``."""
-    from browser.session_cloud import get_browser_engine
+    from browser_engine.sessions.session_cloud import get_browser_engine
     return get_browser_engine() == "lightpanda"
 
 
@@ -359,8 +359,8 @@ def lightpanda_engine_status() -> tuple[bool, str]:
     ``max doctor``."""
     if not using_lightpanda_engine():
         return False, ""
-    from browser.session_cdp import get_cdp_override_raw
-    from browser.session_cloud import get_cloud_provider, use_real_profile
+    from browser_engine.sessions.session_cdp import get_cdp_override_raw
+    from browser_engine.sessions.session_cloud import get_cloud_provider, use_real_profile
     if get_cdp_override_raw():
         return False, "a CDP override is active (/browser connect or browser.cdp_url)"
     # Real profile before the cloud provider: browser_exec resolves it first, so it claims the session.

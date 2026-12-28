@@ -268,5 +268,5 @@ def harness_command(cmd: list[str], activate: str, pins: Optional[dict[str, Opti
     if cmd[1:] != _HARNESS_MODULE_ARGS:
         return cmd
     # health: allow PLC0415 -- this file also loads inside the harness interpreter, which has no Max to import
-    from browser import harness_launcher
+    from browser_engine.sessions import harness_launcher
     return [cmd[0], "-c", harness_launcher.bootstrap("run", os.path.abspath(__file__), activate, pins)]

@@ -128,8 +128,8 @@ _CLEAR_STALE_SINGLETON = (
 
 def _start_chromium(env, user, exe: str, udd: str, child_env: dict) -> tuple[int, Optional[str]]:
     """Launch detached in the sandbox; returns its sandbox pid and start time (None when unreadable)."""
-    from browser.desktop_profile import SHARED_PROFILE_ARGS
-    from browser.launcher import CHROMIUM_SANDBOX_BYPASS_ARGS, build_chromium_argv
+    from browser_engine.sessions.desktop_profile import SHARED_PROFILE_ARGS
+    from browser_engine.sessions.launcher import CHROMIUM_SANDBOX_BYPASS_ARGS, build_chromium_argv
     from terminal_backends import streams
     # Container: no user namespaces for Chromium's own sandbox, so the bypass flags always apply (this
     # host's facts say nothing about the sandbox); the shared-profile flags match the dock's icon.
@@ -190,7 +190,7 @@ def _spawn_owned(env, user, udd: str, key: str, published: dict) -> int:
 def create_sandbox_session(cache_key: str) -> dict[str, Any]:
     """Session on the sandbox Chromium (attach to the running one, else launch it)."""
     from bots.desktop import sandbox_host
-    from browser.session import _session_record
+    from browser_engine.sessions.session import _session_record
     from terminal_backends import streams
     env, published = _sandbox()
     user = sandbox_host._user_for(env)

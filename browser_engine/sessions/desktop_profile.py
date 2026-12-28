@@ -1,6 +1,6 @@
 """The bot's browser on its Bot Desktop: one executable, one persistent user-data-dir per profile.
 
-The agent's Chromium (``browser.session`` → ``browser.launcher``) and the dock's Browser icon a
+The agent's Chromium (``browser_engine.sessions.session`` → ``browser_engine.sessions.launcher``) and the dock's Browser icon a
 human clicks must be THE SAME browser — same binary, same ``--user-data-dir`` — or the human logs in to a
 jar the bot never sees. Chromium's singleton makes a second launch on the same user-data-dir open a window
 in the running instance, which is the hand-over we want in ONE direction. When the human's dock instance is
@@ -26,7 +26,7 @@ def profile_dir() -> Path:
     """User-data-dir the bot's browser uses on this profile's screen. ``browser.user_data_dir`` pins your own:
     ``~`` expands, and a relative path is anchored at this profile's MAX_HOME (where the rest of the screen's
     state lives), so ``pin`` means ``<MAX_HOME>/pin`` and two profiles never share one jar by accident."""
-    from browser.session_cloud import user_data_dir
+    from browser_engine.sessions.session_cloud import user_data_dir
     override = user_data_dir()
     return Path(override) if override else runtime.state_dir() / "browser-profile"
 
@@ -40,7 +40,7 @@ def executable() -> Optional[str]:
     a distro chromium ships the helper. The bundle stays the answer when it is the only browser — a dock
     icon that fails loudly beats a non-root ``--no-sandbox``.
     """
-    from browser.session_cloud import executable_path
+    from browser_engine.sessions.session_cloud import executable_path
     explicit = executable_path()
     if explicit and os.access(explicit, os.X_OK) and not _is_headless_shell(explicit):
         return explicit
@@ -68,7 +68,7 @@ def _system_executable() -> Optional[str]:
 
 
 def _userns_restricted() -> bool:
-    from browser.launcher import apparmor_restricts_unprivileged_userns
+    from browser_engine.sessions.launcher import apparmor_restricts_unprivileged_userns
     return apparmor_restricts_unprivileged_userns()
 
 
@@ -90,7 +90,7 @@ def dock_argv(exe: str, user_data_dir: str, *, sandbox_bypass: Optional[bool] = 
     instance attachable (Chromium writes the chosen port to ``<user-data-dir>/DevToolsActivePort``);
     first-run / default-browser dialogs would sit between the human and the bot's tabs. The sandbox policy
     is the launcher's (root, Docker, AppArmor userns): the human's Browser is the bot's browser."""
-    from browser.launcher import CHROMIUM_SANDBOX_BYPASS_ARGS, needs_chromium_sandbox_bypass
+    from browser_engine.sessions.launcher import CHROMIUM_SANDBOX_BYPASS_ARGS, needs_chromium_sandbox_bypass
     return [exe, f"--user-data-dir={user_data_dir}", "--remote-debugging-port=0", "--no-first-run",
             "--no-default-browser-check", *SHARED_PROFILE_ARGS,
             *(CHROMIUM_SANDBOX_BYPASS_ARGS if (needs_chromium_sandbox_bypass() if sandbox_bypass is None

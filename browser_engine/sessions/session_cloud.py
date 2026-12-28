@@ -259,7 +259,7 @@ def is_local_backend() -> bool:
     SSRF protection matters only when the browser reaches networks the terminal cannot (cloud backends,
     containerized terminals). A CDP override is never trusted as local (that Chrome may live off-host).
     """
-    from browser.session_cdp import get_cdp_override_raw
+    from browser_engine.sessions.session_cdp import get_cdp_override_raw
     if get_cdp_override_raw() or get_cloud_provider() is not None:
         return False
     # Scope-aware: under multiplexing the routed profile's terminal backend lives in the per-turn scope (#68559).
@@ -273,7 +273,7 @@ def browser_backend_name(local_engine: Optional[str] = None) -> str:
     hybrid ``::local`` sidecar, a cloud failure's local fallback, the real profile) of that engine (``local``
     or ``lightpanda``, as its session was created), so neither a configured provider nor ``browser.engine``
     names it. Config reads only, no network I/O."""
-    from browser.session_cdp import get_cdp_override_raw
+    from browser_engine.sessions.session_cdp import get_cdp_override_raw
     if get_cdp_override_raw():
         return "cdp"
     if local_engine:

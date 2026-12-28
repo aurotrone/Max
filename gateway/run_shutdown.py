@@ -1566,7 +1566,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
             cleanup_all_environments()
 
         def _cleanup_browsers() -> None:
-            from browser.session_lifecycle import cleanup_all_browsers
+            from browser_engine.sessions.session_lifecycle import cleanup_all_browsers
             cleanup_all_browsers()
 
         _step("cleanup_all_environments", _cleanup_environments)
