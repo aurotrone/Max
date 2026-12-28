@@ -5,6 +5,7 @@ HEAD SHA ke saath. Fail par txt nahi likha jata aur exit 1 hota hai, purana
 txt chhod dete hain taaki generate_proof.py stale-sha fail-closed de.
 """
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,7 +16,15 @@ OUT = ROOT / "scripts" / "fresh_clone_proof.txt"
 
 
 def sh(cmd, **kw):
-    return subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, **kw)
+    try:
+        return subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, **kw)
+    except subprocess.TimeoutExpired:
+        import types
+        r = types.SimpleNamespace()
+        r.returncode = 124
+        r.stdout = ""
+        r.stderr = "TIMEOUT: phase %ds se zyada chala" % kw.get("timeout", 0)
+        return r
 
 
 def main():
@@ -32,6 +41,7 @@ def main():
     r = sh(f"git clone -q {ROOT} {tmp}/clone")
     if r.returncode != 0:
         print("FRESH CLONE FAIL: clone:", r.stderr.strip()[-200:])
+        shutil.rmtree(tmp, ignore_errors=True)
         return 1
     files = int(subprocess.run(f"cd {tmp}/clone && git ls-tree -r HEAD --name-only | wc -l",
                                shell=True, capture_output=True, text=True).stdout.strip())
@@ -40,6 +50,7 @@ def main():
     r = sh(f"cd {tmp}/clone && python3 -m venv {tmp}/venv")
     if r.returncode != 0:
         print("FRESH CLONE FAIL: venv:", r.stderr.strip()[-200:])
+        shutil.rmtree(tmp, ignore_errors=True)
         return 1
 
     print("fresh clone: pip install -r requirements.txt chal raha hai...")
@@ -47,6 +58,7 @@ def main():
     pip_tail = [l.strip() for l in r.stderr.splitlines() if l.strip()][-6:]
     if r.returncode != 0:
         print("FRESH CLONE FAIL: pip:", r.stderr.strip()[-300:])
+        shutil.rmtree(tmp, ignore_errors=True)
         return 1
     lines += [f"pip install -r requirements.txt: rc=0 ({pip_tail[-1] if pip_tail else 'ok'})"]
 
@@ -61,10 +73,12 @@ def main():
         OUT.write_text("\n".join(lines) + "\nFAIL: suite green nahi hui\n")
         print("\n".join(lines))
         print("FRESH CLONE FAIL: suite green nahi hui")
+        shutil.rmtree(tmp, ignore_errors=True)
         return 1
 
     OUT.write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
+    shutil.rmtree(tmp, ignore_errors=True)
     print("FRESH CLONE PROOF OK")
     return 0
 
