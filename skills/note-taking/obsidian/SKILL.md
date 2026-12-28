@@ -25,6 +25,10 @@ File tools do not expand shell variables. Do not pass paths containing `$OBSIDIA
 
 If the vault path is unknown, `terminal` is acceptable for resolving `OBSIDIAN_VAULT_PATH` or checking whether the fallback path exists. Once the path is known, switch back to file tools.
 
+## Obsidian CLI (app-driven)
+
+When the Obsidian app is running with its CLI enabled (`obsidian version` works), prefer the CLI for Obsidian-aware updates — daily notes, tasks, properties, backlinks — and open/preview actions; use file tools for bulk text edits. Requirements (Obsidian 1.12.7+, CLI enabled, registered on PATH), the vault model and the full command list live in `references/obsidian-cli.md`.
+
 ## Read a note
 
 Use `read_file` with the resolved absolute path to the note. Prefer this over `cat` because it provides line numbers and pagination.

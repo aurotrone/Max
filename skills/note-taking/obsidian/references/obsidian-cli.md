@@ -1,9 +1,4 @@
----
-name: obsidian
-description: "Work with Obsidian vaults using the official obsidian CLI: read/search/create/edit notes, tasks, links, properties, plugins."
-homepage: https://obsidian.md/cli
-metadata: { "max": { "emoji": "💎", "requires": { "bins": ["obsidian"] } } }
----
+# Obsidian CLI (app-driven)
 
 # Obsidian
 
