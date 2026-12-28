@@ -5,6 +5,7 @@ HEAD SHA ke saath. Fail par txt nahi likha jata aur exit 1 hota hai, purana
 txt chhod dete hain taaki generate_proof.py stale-sha fail-closed de.
 """
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -64,7 +65,7 @@ def main():
 
     r = sh(f"cd {tmp}/clone && {tmp}/venv/bin/python -m pytest tests -q --ignore=tests/mindflow",
            timeout=600)
-    suite = [l.strip() for l in r.stdout.splitlines() if l.startswith("=") and "passed" in l]
+    suite = [l.strip() for l in r.stdout.splitlines() if re.search(r"\d+ passed", l)]
     summary = suite[-1] if suite else r.stdout.strip()[-200:]
     ok = r.returncode == 0 and " failed" not in summary and " error" not in summary
     lines.append(f"Fresh suite: {summary} (rc={r.returncode}, {time.time() - t0:.0f}s total)")
