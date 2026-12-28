@@ -13,3 +13,4 @@ logs/
 
 # runtime state: Max ka home usr/ repo me nahi (sirf code tracked)
 usr/
+.bytecode-fingerprint
