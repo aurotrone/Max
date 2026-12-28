@@ -1,8 +1,8 @@
 # IMPORT-PROOF (script se generate: scripts/generate_proof.py)
 
-Generated: 2026-12-27 17:30 UTC / 2026-12-27 23:00 IST
-Git commit: 0010fbd1c
-HEAD file count: **83,084** (committed state: git ls-tree HEAD se, working tree se nahi)
+Generated: 2026-12-28 02:57 UTC / 2026-12-28 08:27 IST
+Git commit: 83fd69f0a
+HEAD file count: **83,061** (committed state: git ls-tree HEAD se, working tree se nahi)
 Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## IMPORT-OK (asli check, sys.executable se)
@@ -22,25 +22,49 @@ Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 - PASS: helpers.persist_chat (deleted, import FAIL hona chahiye)
 - PASS: helpers.subagents (deleted, import FAIL hona chahiye)
 - PASS: helpers.mcp_server (deleted, import FAIL hona chahiye)
+- PASS: helpers.job_loop (deleted, import FAIL hona chahiye)
+- PASS: helpers.kvp (deleted, import FAIL hona chahiye)
+- PASS: helpers.media_artifacts (deleted, import FAIL hona chahiye)
+- PASS: helpers.perplexity_search (deleted, import FAIL hona chahiye)
+- PASS: helpers.print_catch (deleted, import FAIL hona chahiye)
+- PASS: helpers.rfc_exchange (deleted, import FAIL hona chahiye)
+- PASS: helpers.rfc_files (deleted, import FAIL hona chahiye)
+- PASS: helpers.self_update (deleted, import FAIL hona chahiye)
+- PASS: helpers.skills_cli (deleted, import FAIL hona chahiye)
+- PASS: helpers.skills_import (deleted, import FAIL hona chahiye)
+- PASS: helpers.state_migration (deleted, import FAIL hona chahiye)
+- PASS: helpers.system_packages (deleted, import FAIL hona chahiye)
+- PASS: helpers.timed_input (deleted, import FAIL hona chahiye)
+- PASS: helpers.virtual_desktop_routes (deleted, import FAIL hona chahiye)
+- PASS: helpers.document_query (deleted, import FAIL hona chahiye)
+- PASS: helpers.duckduckgo_search (deleted, import FAIL hona chahiye)
+- PASS: helpers.ephemeral_images (deleted, import FAIL hona chahiye)
+- PASS: helpers.functions (deleted, import FAIL hona chahiye)
+- PASS: helpers.migration (deleted, import FAIL hona chahiye)
+- PASS: helpers.performance (deleted, import FAIL hona chahiye)
+- PASS: helpers.update_check (deleted, import FAIL hona chahiye)
 
 ## TEST SUITE (summary + per-file breakup)
 
-Result: **======================= 341 passed, 1 warning in 50.19s ========================**
+Result: **================= 362 passed, 14 warnings in 85.51s (0:01:25) ==================**
 
 ## SUITE BREAKUP (per file, is round ka proof)
 
 - tests/test_brain.py: 6
 - tests/test_document_query.py: 4
 - tests/test_e2e_brain.py: 2
+- tests/test_gateway_dashboard_mount.py: 4
 - tests/test_gateway_parse.py: 3
 - tests/test_knowledge_tools.py: 5
 - tests/test_memory.py: 4
 - tests/test_plugin_class_tools.py: 10
+- tests/test_rest_api.py: 13
 - tests/test_skills_loader.py: 6
 - tests/test_task_scheduler.py: 4
 - tests/test_tool_modules_import.py: 291
 - tests/test_vector_db.py: 6
-- TOTAL: 341
+- tests/test_web_server.py: 4
+- TOTAL: 362
 
 History: r7-era 13 (brain 6 + gateway_parse 3 + memory 4) -> r8 +18 (vector_db 6, task_scheduler 4, skills_loader 4, document_query 4) = 31 -> r8.1 +5 (knowledge_tools) = 36 -> r8.2 +2 (e2e brain) = 38 -> r8.3 +179 (tool module import guard) = 217. Kuch gaya nahi, sirf badha: naye tools ka har batch apne tests ke saath aata hai.
 
@@ -98,8 +122,8 @@ Fail-closed: txt missing, FAIL, ya SHA stale par proof nahi banti.
 
 ## DEPENDENCIES (pyproject = source of truth)
 
-- Pins: **33** (pyproject.toml se parse kiya, script khud ginta hai)
-- List: pydantic, pydantic_core, mcp, faiss-cpu, langchain, langchain-core, langchain-community, langchain-classic, langchain-protocol, langchain-text-splitters, pypdf, pypdfium2, beautifulsoup4, webcolors, simpleeval, nest-asyncio, crontab, python-dotenv, pytz, ruamel.yaml, numpy, requests, aiohttp, httpx, regex, tiktoken, openpyxl, psutil, openai, cryptography, fastapi, uvicorn, snowballstemmer
+- Pins: **40** (pyproject.toml se parse kiya, script khud ginta hai)
+- List: pydantic, pydantic_core, mcp, faiss-cpu, langchain, langchain-core, langchain-community, langchain-classic, langchain-protocol, langchain-text-splitters, pypdf, pypdfium2, beautifulsoup4, webcolors, simpleeval, nest-asyncio, crontab, python-dotenv, pytz, ruamel.yaml, numpy, requests, aiohttp, httpx, regex, tiktoken, openpyxl, psutil, openai, cryptography, python-multipart, flask, python-socketio, litellm, giturlparse, watchdog, pathspec, fastapi, uvicorn, snowballstemmer
 - requirements.txt: 843e666a1037 (sirf pointer: -e .[test])
 - test extras: pytest==9.2.0, pytest-asyncio==1.5.0 ([project.optional-dependencies])
 - fresh install proof: scripts/fresh_install_proof.txt (venv install + suite green)
