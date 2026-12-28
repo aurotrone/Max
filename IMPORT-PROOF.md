@@ -1,8 +1,8 @@
 # IMPORT-PROOF (script se generate: scripts/generate_proof.py)
 
-Generated: 2026-12-28 02:57 UTC / 2026-12-28 08:27 IST
-Git commit: 83fd69f0a
-HEAD file count: **83,061** (committed state: git ls-tree HEAD se, working tree se nahi)
+Generated: 2026-12-28 04:00 UTC / 2026-12-28 09:30 IST
+Git commit: caa109096
+HEAD file count: **83,055** (committed state: git ls-tree HEAD se, working tree se nahi)
 Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## IMPORT-OK (asli check, sys.executable se)
@@ -46,7 +46,7 @@ Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## TEST SUITE (summary + per-file breakup)
 
-Result: **================= 362 passed, 14 warnings in 85.51s (0:01:25) ==================**
+Result: **================= 362 passed, 14 warnings in 77.13s (0:01:17) ==================**
 
 ## SUITE BREAKUP (per file, is round ka proof)
 
@@ -108,15 +108,11 @@ History: r7-era 13 (brain 6 + gateway_parse 3 + memory 4) -> r8 +18 (vector_db 6
 
 Bilkul naya clone + naya venv + pip install -r requirements.txt + suite:
 
-- HEAD: 4d359bb39
-- Started: 2026-12-27 22:25 IST
-- Clone files (git ls-tree HEAD): 83,085
+- HEAD: c57ae4177
+- Started: 2026-12-28 08:04 IST
+- Clone files (git ls-tree HEAD): 83,061
 - pip install -r requirements.txt: rc=0 ([notice] To update, run: python3 -m pip install --upgrade pip)
-- Fresh suite:  toward standalone integration packages.
--     from langchain_community.vectorstores import FAISS
-- 
-- -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-- 341 passed, 1 warning in 54.39s (rc=0, 146s total)
+- Fresh suite: 362 passed, 14 warnings in 106.18s (0:01:46) (rc=0, 267s total)
 
 Fail-closed: txt missing, FAIL, ya SHA stale par proof nahi banti.
 
