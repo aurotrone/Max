@@ -378,3 +378,70 @@ performance, update_check.
 - Bacche hue 5 duplicate pairs (skills round me ek karo, content dono taraf se
   bada hai, blind delete nahi): github (flat 159/cat 56), himalaya (79/304),
   obsidian (119/68), spike (51/197), xurl (118/436).
+
+## Round 14 (2026-12-28): skills pairs merge + node_stack/apps faisla
+
+### Skills duplicate pairs — DONE (5/5)
+Har pair content-merge, blind delete nahi; loader test har commit ke baad chala (6 passed):
+- github (5cf1f39a1): flat delete, unique bits cat me (async-merges.md + landing
+  ownership, CI waiter, GH_CONFIG_DIR, sessionUrl footer, routing row).
+- himalaya (f2b16e41e): cat (304L) flat se better tha, flat delete, kuch port nahi.
+- obsidian (04c42e781): dono alag technique (cat filesystem-first, flat official
+  obsidian CLI) — flat ka CLI content references/obsidian-cli.md me + SKILL.md me
+  kab-kaunsi-technique ka section. Dono techniques ek copy me.
+- spike (028f21d35): cat (GSD-adapted, 197L) keeper; flat se unique bits port
+  (riskiest-first, A/B equal inputs, output workspace scoping, 3 Rules).
+- xurl (57b5fea16): cat (v1.1.3, 436L) flat ka superset; sirf unready-video rule port.
+File counts (git ls-tree): 83,061 -> 83,060 -> 83,057 -> 83,057 (obsidian net 0: flat
+1 file out, 1 reference in) -> 83,056 -> 83,055.
+
+### node_stack + apps ka faisla (inventory + delete-list)
+
+Inventory (files/size, git ls-tree + du, 2026-12-28):
+- node_stack (TS runtime, OpenClaw-derived, package name "max" v2026.12.15):
+  total 68,053 files / 741M.
+  - src/ 31,810 / 275M: 124 top entries (77 subsystem dirs + 47 loose files).
+  - extensions/ 13,918 / 107M: TS provider/channel adapters (a2a, anthropic,
+    amazon-bedrock, ...).
+  - ui/ 8,540 / 131M: vite control UI.
+  - apps/ 4,238 / 83M: TS-side apps.
+  - scripts/ 3,372 / 40M; test/ 3,168 / 53M; packages/ 1,716 / 11M; qa/ 632;
+    vendor/ 39 / 31M; crates/ 76; config/ 51; security/ 17; patches/ 15;
+    skills/ 87 (52 skills rounds 8-10 me skills/ me land ho chuke);
+    custodian-skills/ 4; docs/ 5; tools/ 2; git-hooks/ 1; top files 78
+    (max.mjs, gateway-prewarm.mjs, node-runtime-*.mjs).
+- apps/ (repo-root): total 8,276 files / 110M.
+  - desktop/ 7,160 / 77M; docs/ 961 / 30M; shared/ 102 / 2.4M;
+    bootstrap-installer/ 53 / 929K.
+
+Wiring (live code ka sach):
+- Python core node_stack ko import/use NAHI karta. Poore repo me node_stack ka
+  reference sirf: tests/test_skills_loader.py (test docstrings, 52-skills copy
+  provenance) + BACKLOG.md + PORT-MAP.md.
+- apps/ wired hai: max_cli/main_desktop.py, linux_desktop_entry.py, venv_sync.py,
+  source_build.py, model_catalog.py, models_catalog_static.py, bundle_migration/
+  git_safety.py, gateway/scale_to_zero.py, display_config.py,
+  evals/desktop_gateway_ticket_native/run.py — sab apps/desktop packaging glue
+  (package.json, scripts/before-pack.mjs, release/, dist/, .staging-).
+
+Faisla (classification):
+- node_stack skills/: DELETE abhi possible — 52 skills already skills/ me land
+  (rounds 8-10), loader test unhi pe chalta hai. Round 15 me delete.
+- node_stack src/: PORT-VERIFY pending (PORT-MAP r6: gateway PORTED-CANDIDATE,
+  skills/node-host/worker/daemon/templates PENDING-PORT, baaki VERIFY). Delete
+  tabhi jab per-subsystem verification pass ho jaye — pehle nahi.
+- node_stack extensions/, ui/, apps/, vendor/, test/, qa/, scripts/: TS-runtime
+  internals. extensions/ provider adapters Python core ke liye nahi (models
+  kunomax side se aate hain); ui/ alag vite UI hai, Max ka webui/dashboard
+  gateway me already hai. Delete-list: ye sab src/ verify pass ke BAAD ek
+  round me — node_stack poora to 68,053 files (repo 83,055 ka 82%).
+- node_stack/README.md: stale branding (github.com/max/Max links, personal
+  README) — node_stack delete plan ke saath irrelevant, alag cleanup nahi.
+- apps/ desktop/ + shared/ + bootstrap-installer/: CORE-KEEP (wired packaging
+  glue). apps/ docs/: DELETE (PORT-MAP r13 plan, browser-supervisor docs
+  reference browser_dialog_tool.py docstring me hai — reference update karke).
+- apps/ contributors/ + plugin-catalog: pehle hi delete (r8).
+
+Round 15 order: (1) node_stack/skills delete + loader test; (2) apps/docs delete
++ reference update; (3) node_stack src/ port-verify pass subsystem-wise; (4)
+uske baad poora node_stack delete (68,053 files out, repo ~15,000 pe aayega).
