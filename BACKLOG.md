@@ -367,3 +367,14 @@ performance, update_check.
 - skills vs optional-skills: skills 58 py/13,959L (core, 18/52 landed),
   optional-skills 107 py/30,470L (pack). Plan: overlap merge, ek loader path,
   pack rule 6 ke hisaab se self-load ho — koi dusrа implementation copy nahi.
+
+## Round 13g (2026-12-28)
+- python-multipart==0.0.20 pyproject me pin (fresh clone me FastAPI Form deps ke
+  bina web_server 4 errors + dashboard mount 4 fails de raha tha; main env me
+  globally installed tha isliye wahan green tha).
+- Skills duplicate pair ka pehla hissa: flat darwin dupes delete (skills/apple-notes,
+  skills/apple-reminders). Categorized copies (skills/apple/apple-*) rakhe —
+  wahi platforms: [macos] gate rakhte hain jispe darwin-only loader test chalta hai.
+- Bacche hue 5 duplicate pairs (skills round me ek karo, content dono taraf se
+  bada hai, blind delete nahi): github (flat 159/cat 56), himalaya (79/304),
+  obsidian (119/68), spike (51/197), xurl (118/436).
